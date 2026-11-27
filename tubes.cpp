@@ -1,80 +1,229 @@
-#include "list h"
 #include <iostream>
+#include "bank_sampah.h"
+using namespace std;
 
-void createListNasabah(List_Nasabah &L){
-  L.first = nullptr;
-}
+void menuUtama(ListNasabah &L, adrBST &root) {
+    int pilih;
+    bool keluar;
+    string id;
+    float jumlah;
+    bool ok;
 
-void createListSetoran(List_setoran &L){
-  L.first = nullptr;
-}
+    keluar = false;
+    while (!keluar) {
+        cout << endl;
+        cout << "=== BANK SAMPAH KELURAHAN ===" << endl;
+        cout << "1. Kelola Nasabah" << endl;
+        cout << "2. Kelola Setoran" << endl;
+        cout << "3. Tarik Saldo" << endl;
+        cout << "4. Peringkat & Info BST" << endl;
+        cout << "5. Statistik" << endl;
+        cout << "0. Keluar" << endl;
+        cout << endl << "Pilih Menu: ";
+        cin >> pilih;
 
-Adr_Nasabah newElmNasabah(infotype_Nasabah x){
-  Adr_Nasabah p;
-  p = new Elm_Nasabah;
-  p->info = x;
-  p->next = nullptr;
-  createListSetoran(p->Setoran);
-  return p;
-}
-
-Adr_Setoran newElmSetoran(infotype_Setoran x){
-  Adr_Setoran p;
-  p = new Elm_Setoran;
-  p->info = x;
-  p->next = nullptr;
-  return p;
-}
-
-void insertLastNasabah(List_Nasabah &L, Adr_Nasabah p){
-  Adr_Nasabah q;
-  if (L.first == nullptr){
-    L.first = p;
-  }else {
-    q = L.first;
-    while (q->next != nullptr){
-      q = q->next;
-      q->next = p;
-    }
-  }
-}
-
-void insertLastSetoran(List_Setoran &L, Adr_Setoran p){
-  Adr_setoran q;
-  if (L.first == nullptr){
-    L.first = p;
-  }else {
-    q = L.first;
-    while (q->next != nullptr){
-      q = q->next;
-      q->next = p;
-    }
-  }
-}
-
-Adr_Nasabah findNasabah(List_Nasabah &L, string id){
-  Adr_Nasabah p;
-  p = L.first;
-  while (p != nullptr){
-    if (p->info.id == id){
-      return p;
-    }
-     p = p->next;
-  }
-  return nullptr;
-}
-
-bool Minimum(Adr_Nasabah p, Adr_nasabah q){
-  bool found;
-  found = false;
-    if (a->info.saldo != b->info.saldo) {
-        if (a->info.saldo < b->info.saldo) {
-            found = true;
-        }
-    } else {
-        if (a->info.id < b->info.id) {
-            found = true;
+        if (pilih == 1) {
+            menuNasabah(L, root);
+        } else if (pilih == 2) {
+            menuSetoran(L, root);
+        } else if (pilih == 3) {
+            cout << "ID nasabah : "; cin >> id;
+            cout << "Jumlah tarik: "; cin >> jumlah;
+            tarikSaldo(L, root, id, jumlah, ok);
+            if (ok) {
+                cout << "Penarikan berhasil." << endl;
+            } else {
+                cout << "Gagal (nasabah tidak ada / saldo kurang)." << endl;
+            }
+        } else if (pilih == 4) {
+            menuBST(root);
+        } else if (pilih == 5) {
+            tampilStatistik(L);
+        } else if (pilih == 0) {
+            cout << "Terima kasih." << endl;
+            keluar = true;
+        } else {
+            cout << "Pilihan tidak valid!" << endl;
         }
     }
-    return found;
+}
+
+void isiDataAwal(ListNasabah &L, adrBST &root) {
+    adrNasabah p;
+    bool ok;
+
+    p = alokasiNasabah("N01", "Budi", "01/02");
+    insertLastNasabah(L, p);
+    insertBST(root, p);
+    p = alokasiNasabah("N02", "Siti", "01/03");
+    insertLastNasabah(L, p);
+    insertBST(root, p);
+    p = alokasiNasabah("N03", "Andi", "02/01");
+    insertLastNasabah(L, p);
+    insertBST(root, p);
+
+    catatSetoran(L, root, "N01", "S001", "Plastik", 5, 3000, "20261101", ok);
+    catatSetoran(L, root, "N02", "S002", "Kertas", 10, 2000, "20261102", ok);
+    catatSetoran(L, root, "N03", "S003", "Kaca", 4, 1500, "20261103", ok);
+    catatSetoran(L, root, "N01", "S004", "Kertas", 3, 2000, "20261105", ok);
+}
+
+void menuNasabah(ListNasabah &L, adrBST &root) {
+    int pilih;
+    bool keluar, ok;
+    string id, nama, rtrw;
+    adrNasabah p;
+
+    keluar = false;
+    while (!keluar) {
+        cout << endl << "MENU NASABAH" << endl;
+        cout << "1. Tambah nasabah" << endl;
+        cout << "2. Hapus nasabah (beserta setorannya)" << endl;
+        cout << "3. Cari nasabah" << endl;
+        cout << "4. Tampilkan semua nasabah & setoran" << endl;
+        cout << "5. Kembali" << endl;
+        cout << endl << "Pilih Menu: ";
+        cin >> pilih;
+
+        if (pilih == 1) {
+            cout << "ID: "; cin >> id;
+            cout << "Nama: "; cin >> nama;
+            cout << "RT/RW: "; cin >> rtrw;
+            if (findNasabah(L, id) != NULL) {
+                cout << "ID sudah dipakai!" << endl;
+            } else {
+                p = alokasiNasabah(id, nama, rtrw);
+                insertLastNasabah(L, p);
+                insertBST(root, p);
+                cout << "Nasabah ditambahkan." << endl;
+            }
+        } else if (pilih == 2) {
+            cout << "ID: "; cin >> id;
+            hapusNasabahTerpadu(L, root, id, ok);
+            if (ok) {
+                cout << "Nasabah terhapus." << endl;
+            } else {
+                cout << "ID tidak ditemukan!" << endl;
+            }
+        } else if (pilih == 3) {
+            cout << "ID: "; cin >> id;
+            p = findNasabah(L, id);
+            if (p != NULL) {
+                cout << p->id << " | " << p->nama << " | " << p->rtrw
+                     << " | saldo " << p->saldo
+                     << " | setoran " << countSetoran(p) << endl;
+            } else {
+                cout << "Nasabah tidak ditemukan!" << endl;
+            }
+        } else if (pilih == 4) {
+            showAllNasabah(L);
+        } else if (pilih == 5) {
+            keluar = true;
+        }
+    }
+}
+
+void menuSetoran(ListNasabah &L, adrBST &root) {
+    int pilih;
+    bool keluar, ok;
+    string id, kode, jenis, tanggal;
+    float berat, harga;
+    adrNasabah p;
+    adrSetoran s;
+
+    keluar = false;
+    while (!keluar) {
+        cout << endl << "MENU SETORAN" << endl;
+        cout << "1. Catat setoran" << endl;
+        cout << "2. Hapus setoran" << endl;
+        cout << "3. Tampilkan semua setoran & pemiliknya" << endl;
+        cout << "4. Cek setoran milik nasabah?" << endl;
+        cout << "5. Kembali" << endl;
+        cout << endl << "Pilih Menu: ";
+        cin >> pilih;
+
+        if (pilih == 1) {
+            cout << "ID nasabah: "; cin >> id;
+            cout << "Kode setoran: "; cin >> kode;
+            cout << "Jenis sampah: "; cin >> jenis;
+            cout << "Berat (kg): "; cin >> berat;
+            cout << "Harga per kg: "; cin >> harga;
+            cout << "Tanggal (YYYYMMDD): "; cin >> tanggal;
+            catatSetoran(L, root, id, kode, jenis, berat, harga, tanggal, ok);
+            if (ok) {
+                p = findNasabah(L, id);
+                cout << "Setoran dicatat. Saldo sekarang: " << p->saldo << endl;
+            } else {
+                cout << "Gagal (nasabah tidak ada / kode sudah dipakai)." << endl;
+            }
+        } else if (pilih == 2) {
+            cout << "ID nasabah: "; cin >> id;
+            cout << "Kode setoran: "; cin >> kode;
+            p = findNasabah(L, id);
+            if (p != NULL) {
+                deleteSetoran(p, kode, s);
+                if (s != NULL) {
+                    cout << "Setoran dihapus." << endl;
+                } else {
+                    cout << "Setoran tidak ditemukan!" << endl;
+                }
+            } else {
+                cout << "Nasabah tidak ditemukan!" << endl;
+            }
+        } else if (pilih == 3) {
+            showAllSetoran(L);
+        } else if (pilih == 4) {
+            cout << "ID nasabah: "; cin >> id;
+            cout << "Kode setoran: "; cin >> kode;
+            if (isRelasi(L, id, kode)) {
+                cout << "Ya, setoran tersebut milik nasabah itu." << endl;
+            } else {
+                cout << "Tidak berelasi." << endl;
+            }
+        } else if (pilih == 5) {
+            keluar = true;
+        }
+    }
+}
+
+void menuBST(adrBST root) {
+    int pilih;
+    bool keluar;
+    adrBST m;
+
+    keluar = false;
+    while (!keluar) {
+        cout << endl << "MENU PERINGKAT & BST" << endl;
+        cout << "1. Papan peringkat (saldo tertinggi)" << endl;
+        cout << "2. Traversal in-order" << endl;
+        cout << "3. Traversal pre-order" << endl;
+        cout << "4. Traversal post-order" << endl;
+        cout << "5. Min, max, tinggi, jumlah node" << endl;
+        cout << "6. Kembali" << endl;
+        cout << endl << "Pilih Menu: ";
+        cin >> pilih;
+
+        if (pilih == 1) {
+            tampilPeringkat(root);
+        } else if (pilih == 2) {
+            inOrder(root);
+        } else if (pilih == 3) {
+            preOrder(root);
+        } else if (pilih == 4) {
+            postOrder(root);
+        } else if (pilih == 5) {
+            m = minBST(root);
+            if (m != NULL) {
+                cout << "Min   : " << m->data->nama << " (" << m->data->saldo << ")" << endl;
+                m = maxBST(root);
+                cout << "Max   : " << m->data->nama << " (" << m->data->saldo << ")" << endl;
+            } else {
+                cout << "BST kosong." << endl;
+            }
+            cout << "Tinggi: " << tinggiBST(root) << endl;
+            cout << "Node  : " << jumlahNodeBST(root) << endl;
+        } else if (pilih == 6) {
+            keluar = true;
+        }
+    }
 }
