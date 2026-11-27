@@ -85,8 +85,7 @@ void updateSaldoDanBST(adrBST &root, adrNasabah p, float saldoBaru);
 
 void catatSetoran(ListNasabah &L, adrBST &root, string idNasabah, string kode, string jenis, float berat, float hargaPerKg, string tanggal, bool &ok);
 
-void tarikSaldo(ListNasabah &L, adrBST &root, string idNasabah,
-                float jumlah, bool &ok);
+void tarikSaldo(ListNasabah &L, adrBST &root, string idNasabah, float jumlah, bool &ok);
 
 void tampilPeringkat(adrBST root);
 
