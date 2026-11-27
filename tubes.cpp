@@ -64,3 +64,17 @@ Adr_Nasabah findNasabah(List_Nasabah &L, string id){
   return nullptr;
 }
 
+bool Minimum(Adr_Nasabah p, Adr_nasabah q){
+  bool found;
+  found = false;
+    if (a->info.saldo != b->info.saldo) {
+        if (a->info.saldo < b->info.saldo) {
+            found = true;
+        }
+    } else {
+        if (a->info.id < b->info.id) {
+            found = true;
+        }
+    }
+    return found;
+}
