@@ -41,4 +41,12 @@ typedef struct List_Nasabah {
     Adr_Nasabah first;
 };
 
+void createListNasabah(List_Nasabah &L);
+void createListSetoran(List_Setoran &L);
+Adr_Nasabah newElmNasabah(Infotype_Nasabah x);
+Adr_Setoran newElmSetoran(Infotype_Setoran x);
+void insertLastNasabah(List_Nasabah &L, Adr_Nasabah P);
+void insertLastSetoran(List_Setoran &L, Adr_Setoran P);
+Adr_Nasabah findNasabah(List_Nasabah L, string id);
+
 #endif // TUBES_H_INCLUDED
