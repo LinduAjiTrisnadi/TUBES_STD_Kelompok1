@@ -48,5 +48,6 @@ Adr_Setoran newElmSetoran(Infotype_Setoran x);
 void insertLastNasabah(List_Nasabah &L, Adr_Nasabah P);
 void insertLastSetoran(List_Setoran &L, Adr_Setoran P);
 Adr_Nasabah findNasabah(List_Nasabah L, string id);
+bool Minimum(Adr_Nasabah p, Adr_nasabah q);
 
 #endif // TUBES_H_INCLUDED
