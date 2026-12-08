@@ -227,3 +227,59 @@ void menuBST(adrBST root) {
         }
     }
 }
+void createList(ListNasabah &L){
+    L.first = NULL;
+    L.last = NULL;
+}
+
+adrNasabah alokasiNasabah(string id, string nama, string rtrw){
+    adrNasabah p;
+    p = new Nasabah;
+    p->id = id;
+    p->nama = nama;
+    p->rtrw = rtrw;
+    p->saldo = 0;
+    p->firstSetoran = NULL;
+    p->next = NULL;
+    return p;
+}
+adrSetoran alokasiSetoran(string kode, string jenis, float berat, float hargaPerKg, string tanggal){
+    adrSetoran s;
+    s = new Setoran;
+    s->kode = kode;
+    s->jenis = jenis;
+    s->berat = berat;
+    s->hargaPerKg = hargaPerKg;
+    s->tanggal = tanggal;
+    s->next = NULL;
+    return s;
+}
+
+void insertLastNasabah(ListNasabah &L, adrNasabah p){
+    if (L.first == NULL) {
+        L.first = p;
+    } else {
+        L.last->next = p;
+    }
+    L.last = p;
+}
+
+void insertFirstSetoran(adrNasabah p, adrSetoran s);
+
+void deleteNasabah(ListNasabah &L, string id, adrNasabah &p);
+
+void deleteSetoran(adrNasabah p, string kode, adrSetoran &s);
+
+adrNasabah findNasabah(ListNasabah L, string id);
+
+adrSetoran findSetoran(adrNasabah p, string kode);
+
+adrSetoran findSetoranGlobal(ListNasabah L, string kode, adrNasabah &pemilik);
+
+bool isRelasi(ListNasabah L, string id, string kode);
+
+void showAllNasabah(ListNasabah L);
+
+void showAllSetoran(ListNasabah L);
+int countNasabah(ListNasabah L);
+int countSetoran(adrNasabah p);
