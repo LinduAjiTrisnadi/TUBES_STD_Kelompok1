@@ -264,22 +264,149 @@ void insertLastNasabah(ListNasabah &L, adrNasabah p){
     L.last = p;
 }
 
-void insertFirstSetoran(adrNasabah p, adrSetoran s);
+void insertFirstSetoran(adrNasabah p, adrSetoran s){
+    s->next = p->firstSetoran;
+    p->firstSetoran = s;
+}
 
-void deleteNasabah(ListNasabah &L, string id, adrNasabah &p);
+void deleteNasabah(ListNasabah &L, string id, adrNasabah &p){
+    adrNasabah prev;
+    prev = NULL;
+    p = L.first;
+    while (p != NULL && p->id != id) {
+        prev = p;
+        p = p->next;
+    }
+    if (p == NULL) {
+        return;
+    }
+    if (prev == NULL) {
+        L.first = p->next;
+    }else {
+        prev->next = p->next;
+    }
+    if (p == L.last) {
+        L.last = prev;
+        p->next = NULL;
+    }
+}
 
-void deleteSetoran(adrNasabah p, string kode, adrSetoran &s);
+void deleteSetoran(adrNasabah p, string kode, adrSetoran &s){
+    adrSetoran prev;
+    prev = NULL;
+    s = NULL;
+    if (p == NULL) {
+        return;
+    }
+    s = p->firstSetoran;
+    while (s != NULL && s->kode != kode) {
+        prev = s;
+        s = s->next;
+    }
+    if (s == NULL){
+      return;  
+    } 
+    if (prev == NULL) {
+        p->firstSetoran = s->next;
+    }else {
+        prev->next = s->next;
+        s->next = NULL;
+    }
+}
 
-adrNasabah findNasabah(ListNasabah L, string id);
+adrNasabah findNasabah(ListNasabah L, string id){
+    adrNasabah p;
+    p = L.first;
+    while (p != NULL && p->id != id) {
+        p = p->next;
+    }
+    return p;
+}
 
-adrSetoran findSetoran(adrNasabah p, string kode);
+adrSetoran findSetoran(adrNasabah p, string kode){
+    adrSetoran s;
+    if (p == NULL){
+       return NULL; 
+    } 
+    s = p->firstSetoran;
+    while (s != NULL && s->kode != kode) {
+       s = s->next; 
+    }
+    return s;
+}
 
-adrSetoran findSetoranGlobal(ListNasabah L, string kode, adrNasabah &pemilik);
+adrSetoran findSetoranGlobal(ListNasabah L, string kode, adrNasabah &pemilik){
+    adrSetoran s;
+    pemilik = L.first;
+    while (pemilik != NULL) {
+        s = findSetoran(pemilik, kode);
+        if (s != NULL) {
+            return s;
+        }
+        pemilik = pemilik->next;
+    }
+    return NULL;
+}
 
-bool isRelasi(ListNasabah L, string id, string kode);
+bool isRelasi(ListNasabah L, string id, string kode){
+    adrNasabah p = findNasabah(L, id);
+    adrSetoran s = findSetoran(p, kode);
+    return s != NULL;
+}
 
-void showAllNasabah(ListNasabah L);
+void showAllNasabah(ListNasabah L){
+    adrNasabah p;
+     if (L.first == NULL) {
+        cout << "Belum ada nasabah." << endl;
+        return;
+    }
+    p = L.first;              
+    while (p != NULL) {       
+        cetakNasabah(p);      
+        p = p->next;         
+    }
+}
 
-void showAllSetoran(ListNasabah L);
-int countNasabah(ListNasabah L);
-int countSetoran(adrNasabah p);
+void showAllSetoran(ListNasabah L){
+     if (L.first == NULL) {
+        cout << "Belum ada nasabah." << endl;
+        return;
+    }
+
+    adrNasabah p = L.first;
+    while (p != NULL) {
+        cout << "\n[" << p->id << "] " << p->nama << endl;
+        if (p->firstSetoran == NULL) {
+            cout << "  (belum ada setoran)" << endl;
+        }
+        adrSetoran s = p->firstSetoran;
+        while (s != NULL) {
+            cout << "  ";
+            cetakSetoran(s);
+            s = s->next;
+        }
+        p = p->next;
+    }
+}
+int countNasabah(ListNasabah L){
+    int n;
+    n = 0;
+    adrNasabah p = L.first;
+    while (p != NULL) {
+        n++;
+        p = p->next;
+    }
+    return n;
+}
+int countSetoran(adrNasabah p){
+    int n;
+    n = 0;
+    if (p != NULL) {
+        adrSetoran s = p->firstSetoran;
+        while (s != NULL) {
+            n++;
+            s = s->next;
+        }
+    }
+    return n;
+}
