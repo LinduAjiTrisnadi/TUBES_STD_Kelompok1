@@ -556,3 +556,142 @@ int jumlahNodeBST(adrBST root) {
     }
     return hasil;
 }
+
+void updateSaldoDanBST(adrBST &root, adrNasabah p, float saldoBaru) {
+    deleteBST(root, p->saldo, p->id);
+
+    p->saldo = saldoBaru;
+
+    insertBST(root, p);
+}
+
+void catatSetoran(ListNasabah &L, adrBST &root, string idNasabah, string kode, string jenis, float berat, float hargaPerKg, string tanggal, bool &ok) {
+    adrNasabah p;
+    adrSetoran s;
+    float saldoBaru;
+
+    ok = false;
+
+    p = findNasabah(L, idNasabah);
+
+    if (p == NULL) {
+        return;
+    }
+
+    if (findSetoranGlobal(L, kode, p) != NULL) {
+        return;
+    }
+
+    if (berat <= 0 || hargaPerKg <= 0) {
+        return;
+    }
+
+    s = alokasiSetoran(kode, jenis, berat, hargaPerKg, tanggal);
+
+    insertFirstSetoran(p, s);
+
+    saldoBaru = p->saldo + (berat * hargaPerKg);
+
+    updateSaldoDanBST(root, p, saldoBaru);
+
+    ok = true;
+}
+
+void tarikSaldo(ListNasabah &L, adrBST &root, string idNasabah, float jumlah, bool &ok) {
+    adrNasabah p;
+    float saldoBaru;
+
+    ok = false;
+
+    p = findNasabah(L, idNasabah);
+
+    if (p == NULL) {
+        return;
+    }
+
+    if (jumlah <= 0 || p->saldo < jumlah) {
+        return;
+    }
+
+    saldoBaru = p->saldo - jumlah;
+
+    updateSaldoDanBST(root, p, saldoBaru);
+
+    ok = true;
+}
+
+void tampilPeringkat(adrBST root) {
+    if (root == NULL) {
+        cout << "BST kosong." << endl;
+        return;
+    }
+
+    cout << endl;
+    cout << "===== PERINGKAT NASABAH =====" << endl;
+
+    reverseInOrder(root);
+}
+
+void tampilStatistik(ListNasabah L) {
+    adrNasabah p;
+    int totalNasabah;
+    int totalSetoran;
+    float totalSaldo;
+
+    totalNasabah = 0;
+    totalSetoran = 0;
+    totalSaldo = 0;
+
+    p = L.first;
+
+    while (p != NULL) {
+        totalNasabah++;
+        totalSetoran += countSetoran(p);
+        totalSaldo += p->saldo;
+
+        p = p->next;
+    }
+
+    cout << endl;
+    cout << "===== STATISTIK BANK SAMPAH =====" << endl;
+    cout << "Jumlah nasabah : " << totalNasabah << endl;
+    cout << "Jumlah setoran : " << totalSetoran << endl;
+    cout << "Total saldo    : Rp" << totalSaldo << endl;
+}
+
+void hapusNasabahTerpadu(ListNasabah &L, adrBST &root, string id, bool &ok) {
+    adrNasabah p;
+    adrSetoran s;
+    adrSetoran hapus;
+
+    ok = false;
+
+    p = findNasabah(L, id);
+
+    if (p == NULL) {
+        return;
+    }
+
+    // Hapus nasabah dari BST
+    deleteBST(root, p->saldo, p->id);
+
+    // Hapus seluruh setoran milik nasabah
+    s = p->firstSetoran;
+
+    while (s != NULL) {
+        hapus = s;
+        s = s->next;
+        hapus = NULL;
+    }
+
+    p->firstSetoran = NULL;
+
+    // Hapus nasabah dari linked list
+    deleteNasabah(L, id, p);
+
+    p->next = NULL;
+
+    p = NULL;
+
+    ok = true;
+}
