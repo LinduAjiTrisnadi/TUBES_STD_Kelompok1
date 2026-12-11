@@ -1,13 +1,22 @@
 #include "bank_sampah.h"
 
 int main() {
-    ListNasabah L;
+     ListNasabah L;
     adrBST root;
 
+    // Membuat Linked List nasabah
     createList(L);
+
+    // Membuat BST
     createBST(root);
-    isiDataAwal(L, root);   // hapus baris ini jika ingin mulai dari data kosong
+
+    // Mengisi data awal
+    isiDataAwal(L, root);
+
+    // Menjalankan menu utama
     menuUtama(L, root);
+
+    return 0;
 
     return 0;
 }
