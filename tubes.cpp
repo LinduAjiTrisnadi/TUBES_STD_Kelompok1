@@ -410,3 +410,149 @@ int countSetoran(adrNasabah p){
     }
     return n;
 }
+
+void createBST(adrBST &root) {
+    root = nullptr;
+}
+
+adrBST alokasiNodeBST(adrNasabah p) {
+    adrBST n;
+    n = new NodeBST;
+    n->data = p;
+    n->left = nullptr;
+    n->right = nullptr;
+    return n;
+}
+
+void insertBST(adrBST &root, adrNasabah p) {
+    if (root == NULL) {
+        root = alokasiNodeBST(p);
+    } else if (p->saldo < root->data->saldo) {
+        insertBST(root->left, p);
+    } else {
+        insertBST(root->right, p);
+    }
+}
+
+adrBST searchBST(adrBST root, float saldo, string id) {
+    adrBST hasil;
+    if (root == nullptr) {
+        hasil = nullptr;
+    } else if (saldo < root->data->saldo) {
+        hasil = searchBST(root->left, saldo, id);
+    } else if (saldo == root->data->saldo && root->data->id == id) {
+        hasil = root;
+    } else {
+        hasil = searchBST(root->right, saldo, id);
+    }
+    return hasil;
+}
+
+adrBST minBST(adrBST root) {
+    adrBST p;
+    p = root;
+    if (p != nullptr) {
+        while (p->left != nullptr) {
+            p = p->left;
+        }
+    }
+    return p;
+}
+
+adrBST maxBST(adrBST root) {
+    adrBST p;
+    p = root;
+    if (p != nullptr) {
+        while (p->right != nullptr) {
+            p = p->right;
+        }
+    }
+    return p;
+}
+
+void deleteBST(adrBST &root, float saldo, string id) {
+    adrBST hapus, pengganti;
+
+    if (root != nullptr) {
+        if (saldo < root->data->saldo) {
+            deleteBST(root->left, saldo, id);
+        } else if ((saldo == root->data->saldo) && (root->data->id == id) {
+            hapus = root;
+            if ((root->left == nullptr) && (root->right == nullptr) {
+                root = NULL;
+                delete hapus;
+            } else if (root->left == nullptr) {
+                root = root->right;
+                delete hapus;
+            } else if (root->right == nullptr) {
+                root = root->left;
+                delete hapus;
+            } else {
+                pengganti = minBST(root->right);
+                root->data = pengganti->data;
+                deleteBST(root->right, pengganti->data->saldo, pengganti->data->id);
+            }
+        } else {
+            deleteBST(root->right, saldo, id);
+        }
+    }
+}
+
+void inOrder(adrBST root) {
+    if (root != nullptr) {
+        inOrder(root->left);
+        cetakBarisBST(root->data);
+        inOrder(root->right);
+    }
+}
+
+void preOrder(adrBST root) {
+    if (root != nullptr) {
+        cetakBarisBST(root->data);
+        preOrder(root->left);
+        preOrder(root->right);
+    }
+}
+
+void postOrder(adrBST root) {
+    if (root != nullptr) {
+        postOrder(root->left);
+        postOrder(root->right);
+        cetakBarisBST(root->data);
+    }
+}
+
+void reverseInOrder(adrBST root) {
+    if (root != nullptr) {
+        reverseInOrder(root->right);
+        cetakBarisBST(root->data);
+        reverseInOrder(root->left);
+    }
+}
+
+
+int tinggiBST(adrBST root) {
+    int kiri, kanan, hasil;
+    if (root == nullptr) {
+        hasil = 0;
+    } else {
+        kiri = tinggiBST(root->left);
+        kanan = tinggiBST(root->right);
+        if (kiri > kanan) {
+            hasil = 1 + kiri;
+        } else {
+            hasil = 1 + kanan;
+        }
+    }
+    return hasil;
+}
+
+int jumlahNodeBST(adrBST root) {
+    int hasil;
+    if (root == nullptr) {
+        hasil = 0;
+    } else {
+        hasil = 1 + jumlahNodeBST(root->left) + jumlahNodeBST(root->right);
+    }
+    return hasil;
+}
