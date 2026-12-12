@@ -1,6 +1,22 @@
 #include <iostream>
-#include "bank_sampah.h"
+#include "tubes.h"
 using namespace std;
+
+void cetakNasabah(adrNasabah p) {
+    cout << p->id << " | " << p->nama << " | RT/RW " << p->rtrw
+         << " | saldo " << p->saldo
+         << " | setoran " << countSetoran(p) << endl;
+}
+
+void cetakSetoran(adrSetoran s) {
+    cout << s->kode << " | " << s->jenis << " | " << s->berat << " kg x "
+         << s->hargaPerKg << " | " << s->tanggal << endl;
+}
+
+void cetakBarisBST(adrNasabah p) {
+    cout << "  " << p->id << " | " << p->nama << " | RT/RW " << p->rtrw
+         << " | saldo " << p->saldo << endl;
+}
 
 void menuUtama(ListNasabah &L, adrBST &root) {
     int pilih;
@@ -108,7 +124,7 @@ void menuNasabah(ListNasabah &L, adrBST &root) {
         } else if (pilih == 3) {
             cout << "ID: "; cin >> id;
             p = findNasabah(L, id);
-            if (p != NULL) {
+            if (p != nullptr) {
                 cout << p->id << " | " << p->nama << " | " << p->rtrw
                      << " | saldo " << p->saldo
                      << " | setoran " << countSetoran(p) << endl;
@@ -228,8 +244,8 @@ void menuBST(adrBST root) {
     }
 }
 void createList(ListNasabah &L){
-    L.first = NULL;
-    L.last = NULL;
+    L.first = nullptr;
+    L.last = nullptr;
 }
 
 adrNasabah alokasiNasabah(string id, string nama, string rtrw){
@@ -239,8 +255,8 @@ adrNasabah alokasiNasabah(string id, string nama, string rtrw){
     p->nama = nama;
     p->rtrw = rtrw;
     p->saldo = 0;
-    p->firstSetoran = NULL;
-    p->next = NULL;
+    p->firstSetoran = nullptr;
+    p->next = nullptr;
     return p;
 }
 adrSetoran alokasiSetoran(string kode, string jenis, float berat, float hargaPerKg, string tanggal){
@@ -251,12 +267,12 @@ adrSetoran alokasiSetoran(string kode, string jenis, float berat, float hargaPer
     s->berat = berat;
     s->hargaPerKg = hargaPerKg;
     s->tanggal = tanggal;
-    s->next = NULL;
+    s->next = nullptr;
     return s;
 }
 
 void insertLastNasabah(ListNasabah &L, adrNasabah p){
-    if (L.first == NULL) {
+    if (L.first == nullptr) {
         L.first = p;
     } else {
         L.last->next = p;
@@ -271,53 +287,53 @@ void insertFirstSetoran(adrNasabah p, adrSetoran s){
 
 void deleteNasabah(ListNasabah &L, string id, adrNasabah &p){
     adrNasabah prev;
-    prev = NULL;
+    prev = nullptr;
     p = L.first;
-    while (p != NULL && p->id != id) {
+    while (p != nullptr && p->id != id) {
         prev = p;
         p = p->next;
     }
-    if (p == NULL) {
+    if (p == nullptr) {
         return;
     }
-    if (prev == NULL) {
+    if (prev == nullptr) {
         L.first = p->next;
     }else {
         prev->next = p->next;
     }
     if (p == L.last) {
         L.last = prev;
-        p->next = NULL;
+        p->next = nullptr;
     }
 }
 
 void deleteSetoran(adrNasabah p, string kode, adrSetoran &s){
     adrSetoran prev;
-    prev = NULL;
-    s = NULL;
-    if (p == NULL) {
+    prev = nullptr;
+    s = nullptr;
+    if (p == nullptr) {
         return;
     }
     s = p->firstSetoran;
-    while (s != NULL && s->kode != kode) {
+    while (s != nullptr && s->kode != kode) {
         prev = s;
         s = s->next;
     }
-    if (s == NULL){
-      return;  
-    } 
-    if (prev == NULL) {
+    if (s == nullptr){
+      return;
+    }
+    if (prev == nullptr) {
         p->firstSetoran = s->next;
     }else {
         prev->next = s->next;
-        s->next = NULL;
+        s->next = nullptr;
     }
 }
 
 adrNasabah findNasabah(ListNasabah L, string id){
     adrNasabah p;
     p = L.first;
-    while (p != NULL && p->id != id) {
+    while (p != nullptr && p->id != id) {
         p = p->next;
     }
     return p;
@@ -325,62 +341,62 @@ adrNasabah findNasabah(ListNasabah L, string id){
 
 adrSetoran findSetoran(adrNasabah p, string kode){
     adrSetoran s;
-    if (p == NULL){
-       return NULL; 
-    } 
+    if (p == nullptr){
+       return nullptr;
+    }
     s = p->firstSetoran;
-    while (s != NULL && s->kode != kode) {
-       s = s->next; 
+    while (s != nullptr && s->kode != kode) {
+       s = s->next;
     }
     return s;
 }
 
 adrSetoran findSetoranGlobal(ListNasabah L, string kode, adrNasabah &pemilik){
     adrSetoran s;
+    s = nullptr;
     pemilik = L.first;
-    while (pemilik != NULL) {
+    while (pemilik != nullptr && s == nullptr) {
         s = findSetoran(pemilik, kode);
-        if (s != NULL) {
-            return s;
+        if (s == nullptr) {
+            pemilik = pemilik->next;
         }
-        pemilik = pemilik->next;
     }
-    return NULL;
+    return s;
 }
 
 bool isRelasi(ListNasabah L, string id, string kode){
     adrNasabah p = findNasabah(L, id);
     adrSetoran s = findSetoran(p, kode);
-    return s != NULL;
+    return s != nullptr;
 }
 
 void showAllNasabah(ListNasabah L){
     adrNasabah p;
-     if (L.first == NULL) {
+     if (L.first == nullptr) {
         cout << "Belum ada nasabah." << endl;
         return;
     }
-    p = L.first;              
-    while (p != NULL) {       
-        cetakNasabah(p);      
-        p = p->next;         
+    p = L.first;
+    while (p != nullptr) {
+        cetakNasabah(p);
+        p = p->next;
     }
 }
 
 void showAllSetoran(ListNasabah L){
-     if (L.first == NULL) {
+     if (L.first == nullptr) {
         cout << "Belum ada nasabah." << endl;
         return;
     }
 
     adrNasabah p = L.first;
-    while (p != NULL) {
+    while (p != nullptr) {
         cout << "\n[" << p->id << "] " << p->nama << endl;
-        if (p->firstSetoran == NULL) {
+        if (p->firstSetoran == nullptr) {
             cout << "  (belum ada setoran)" << endl;
         }
         adrSetoran s = p->firstSetoran;
-        while (s != NULL) {
+        while (s != nullptr) {
             cout << "  ";
             cetakSetoran(s);
             s = s->next;
@@ -392,7 +408,7 @@ int countNasabah(ListNasabah L){
     int n;
     n = 0;
     adrNasabah p = L.first;
-    while (p != NULL) {
+    while (p != nullptr) {
         n++;
         p = p->next;
     }
@@ -401,9 +417,9 @@ int countNasabah(ListNasabah L){
 int countSetoran(adrNasabah p){
     int n;
     n = 0;
-    if (p != NULL) {
+    if (p != nullptr) {
         adrSetoran s = p->firstSetoran;
-        while (s != NULL) {
+        while (s != nullptr) {
             n++;
             s = s->next;
         }
@@ -476,9 +492,9 @@ void deleteBST(adrBST &root, float saldo, string id) {
     if (root != nullptr) {
         if (saldo < root->data->saldo) {
             deleteBST(root->left, saldo, id);
-        } else if ((saldo == root->data->saldo) && (root->data->id == id) {
+        } else if ((saldo == root->data->saldo) && (root->data->id == id)) {
             hapus = root;
-            if ((root->left == nullptr) && (root->right == nullptr) {
+            if ((root->left == nullptr) && (root->right == nullptr)) {
                 root = NULL;
                 delete hapus;
             } else if (root->left == nullptr) {
@@ -566,7 +582,7 @@ void updateSaldoDanBST(adrBST &root, adrNasabah p, float saldoBaru) {
 }
 
 void catatSetoran(ListNasabah &L, adrBST &root, string idNasabah, string kode, string jenis, float berat, float hargaPerKg, string tanggal, bool &ok) {
-    adrNasabah p;
+    adrNasabah p, pemilik;
     adrSetoran s;
     float saldoBaru;
 
@@ -574,11 +590,11 @@ void catatSetoran(ListNasabah &L, adrBST &root, string idNasabah, string kode, s
 
     p = findNasabah(L, idNasabah);
 
-    if (p == NULL) {
+    if (p == nullptr) {
         return;
     }
 
-    if (findSetoranGlobal(L, kode, p) != NULL) {
+    if (findSetoranGlobal(L, kode, pemilik) != nullptr) {
         return;
     }
 
@@ -605,7 +621,7 @@ void tarikSaldo(ListNasabah &L, adrBST &root, string idNasabah, float jumlah, bo
 
     p = findNasabah(L, idNasabah);
 
-    if (p == NULL) {
+    if (p == nullptr) {
         return;
     }
 
@@ -621,7 +637,7 @@ void tarikSaldo(ListNasabah &L, adrBST &root, string idNasabah, float jumlah, bo
 }
 
 void tampilPeringkat(adrBST root) {
-    if (root == NULL) {
+    if (root == nullptr) {
         cout << "BST kosong." << endl;
         return;
     }
@@ -632,22 +648,79 @@ void tampilPeringkat(adrBST root) {
     reverseInOrder(root);
 }
 
+float totalBeratJenis(ListNasabah L, string jenis) {
+    float total;
+    adrNasabah p;
+    adrSetoran s;
+
+    total = 0;
+    p = L.first;
+    while (p != nullptr) {
+        s = p->firstSetoran;
+        while (s != nullptr) {
+            if (s->jenis == jenis) {
+                total = total + s->berat;
+            }
+            s = s->next;
+        }
+        p = p->next;
+    }
+    return total;
+}
+
+int jumlahSetoranRTRW(ListNasabah L, string rtrw) {
+    int total;
+    adrNasabah p;
+
+    total = 0;
+    p = L.first;
+    while (p != nullptr) {
+        if (p->rtrw == rtrw) {
+            total = total + countSetoran(p);
+        }
+        p = p->next;
+    }
+    return total;
+}
+
 void tampilStatistik(ListNasabah L) {
     adrNasabah p;
-    int totalNasabah;
-    int totalSetoran;
+    adrSetoran s;
+    int totalNasabah, totalSetoran;
     float totalSaldo;
+    string jenisTerbanyak, rtrwTerbanyak;
+    float beratMax, beratJenis;
+    int setoranMax, setoranRtrw;
 
     totalNasabah = 0;
     totalSetoran = 0;
     totalSaldo = 0;
+    jenisTerbanyak = "";
+    rtrwTerbanyak = "";
+    beratMax = 0;
+    setoranMax = 0;
 
     p = L.first;
-
-    while (p != NULL) {
+    while (p != nullptr) {
         totalNasabah++;
         totalSetoran += countSetoran(p);
         totalSaldo += p->saldo;
+
+        s = p->firstSetoran;
+        while (s != nullptr) {
+            beratJenis = totalBeratJenis(L, s->jenis);
+            if (beratJenis > beratMax) {
+                beratMax = beratJenis;
+                jenisTerbanyak = s->jenis;
+            }
+            s = s->next;
+        }
+
+        setoranRtrw = jumlahSetoranRTRW(L, p->rtrw);
+        if (setoranRtrw > setoranMax) {
+            setoranMax = setoranRtrw;
+            rtrwTerbanyak = p->rtrw;
+        }
 
         p = p->next;
     }
@@ -657,6 +730,15 @@ void tampilStatistik(ListNasabah L) {
     cout << "Jumlah nasabah : " << totalNasabah << endl;
     cout << "Jumlah setoran : " << totalSetoran << endl;
     cout << "Total saldo    : Rp" << totalSaldo << endl;
+    if (setoranMax > 0) {
+        cout << "Jenis sampah terbanyak (berat) : " << jenisTerbanyak
+             << " (" << beratMax << " kg)" << endl;
+        cout << "RT/RW setoran terbanyak        : " << rtrwTerbanyak
+             << " (" << setoranMax << " setoran)" << endl;
+    } else {
+        cout << "Jenis sampah terbanyak         : belum ada setoran" << endl;
+        cout << "RT/RW setoran terbanyak        : belum ada setoran" << endl;
+    }
 }
 
 void hapusNasabahTerpadu(ListNasabah &L, adrBST &root, string id, bool &ok) {
@@ -668,30 +750,27 @@ void hapusNasabahTerpadu(ListNasabah &L, adrBST &root, string id, bool &ok) {
 
     p = findNasabah(L, id);
 
-    if (p == NULL) {
+    if (p == nullptr) {
         return;
     }
 
-    // Hapus nasabah dari BST
     deleteBST(root, p->saldo, p->id);
 
-    // Hapus seluruh setoran milik nasabah
     s = p->firstSetoran;
 
-    while (s != NULL) {
+    while (s != nullptr) {
         hapus = s;
         s = s->next;
-        hapus = NULL;
+        delete hapus;
     }
 
-    p->firstSetoran = NULL;
+    p->firstSetoran = nullptr;
 
-    // Hapus nasabah dari linked list
     deleteNasabah(L, id, p);
 
-    p->next = NULL;
+    delete p;
 
-    p = NULL;
+    p = nullptr;
 
     ok = true;
 }
