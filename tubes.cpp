@@ -58,7 +58,7 @@ void menuUtama(ListNasabah &L, adrBST &root) {
         } else if (pilih == 0) {
             cout << "Terima kasih." << endl;
             keluar = true;
-        } else {
+        }else {
             cout << "Pilihan tidak valid!" << endl;
         }
     }
@@ -68,20 +68,20 @@ void isiDataAwal(ListNasabah &L, adrBST &root) {
     adrNasabah p;
     bool ok;
 
-    p = alokasiNasabah("N01", "Budi", "01/02");
+    p = alokasiNasabah("1", "Budi", "01/02");
     insertLastNasabah(L, p);
     insertBST(root, p);
-    p = alokasiNasabah("N02", "Siti", "01/03");
+    p = alokasiNasabah("2", "Siti", "01/03");
     insertLastNasabah(L, p);
     insertBST(root, p);
-    p = alokasiNasabah("N03", "Andi", "02/01");
+    p = alokasiNasabah("3", "Andi", "02/01");
     insertLastNasabah(L, p);
     insertBST(root, p);
 
-    catatSetoran(L, root, "N01", "S001", "Plastik", 5, 3000, "20261101", ok);
-    catatSetoran(L, root, "N02", "S002", "Kertas", 10, 2000, "20261102", ok);
-    catatSetoran(L, root, "N03", "S003", "Kaca", 4, 1500, "20261103", ok);
-    catatSetoran(L, root, "N01", "S004", "Kertas", 3, 2000, "20261105", ok);
+    catatSetoran(L, root, "1", "S001", "Plastik", 5, 3000, "20261101", ok);
+    catatSetoran(L, root, "2", "S002", "Kertas", 10, 2000, "20261102", ok);
+    catatSetoran(L, root, "3", "S003", "Kaca", 4, 1500, "20261103", ok);
+    catatSetoran(L, root, "4", "S004", "Kertas", 3, 2000, "20261105", ok);
 }
 
 void menuNasabah(ListNasabah &L, adrBST &root) {
@@ -103,16 +103,17 @@ void menuNasabah(ListNasabah &L, adrBST &root) {
 
         if (pilih == 1) {
             cout << "ID: "; cin >> id;
+            while (findNasabah(L, id) != nullptr){
+                cout << "ID sudah dipakai!" << endl;
+                cout << "ID: "; cin >> id;
+            }
             cout << "Nama: "; cin >> nama;
             cout << "RT/RW: "; cin >> rtrw;
-            if (findNasabah(L, id) != NULL) {
-                cout << "ID sudah dipakai!" << endl;
-            } else {
-                p = alokasiNasabah(id, nama, rtrw);
-                insertLastNasabah(L, p);
-                insertBST(root, p);
-                cout << "Nasabah ditambahkan." << endl;
-            }
+
+            p = alokasiNasabah(id, nama, rtrw);
+            insertLastNasabah(L, p);
+            insertBST(root, p);
+            cout << "Nasabah ditambahkan." << endl;
         } else if (pilih == 2) {
             cout << "ID: "; cin >> id;
             hapusNasabahTerpadu(L, root, id, ok);
@@ -176,9 +177,9 @@ void menuSetoran(ListNasabah &L, adrBST &root) {
             cout << "ID nasabah: "; cin >> id;
             cout << "Kode setoran: "; cin >> kode;
             p = findNasabah(L, id);
-            if (p != NULL) {
+            if (p != nullptr) {
                 deleteSetoran(p, kode, s);
-                if (s != NULL) {
+                if (s != nullptr) {
                     cout << "Setoran dihapus." << endl;
                 } else {
                     cout << "Setoran tidak ditemukan!" << endl;
