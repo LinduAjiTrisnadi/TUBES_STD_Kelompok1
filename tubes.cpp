@@ -2,6 +2,121 @@
 #include "tubes.h"
 using namespace std;
 
+bool isAngka(string s) {
+    bool valid;
+    int i, n;
+
+    n = s.length();
+    valid = (n > 0 && n <= 9);
+    i = 0;
+    while (valid && i < n) {
+        if (s[i] < '0' || s[i] > '9') {
+            valid = false;
+        }
+        i++;
+    }
+    return valid;
+}
+
+bool isReal(string s) {
+    bool valid;
+    int i, n, titik, digit;
+
+    n = s.length();
+    valid = (n > 0 && n <= 12);
+    titik = 0;
+    digit = 0;
+    i = 0;
+    while (valid && i < n) {
+        if (s[i] == '.') {
+            titik++;
+        } else if (s[i] >= '0' && s[i] <= '9') {
+            digit++;
+        } else {
+            valid = false;
+        }
+        i++;
+    }
+    if (titik > 1 || digit == 0) {
+        valid = false;
+    }
+    return valid;
+}
+
+
+int teksKeInt(string s) {
+    int hasil, i, n;
+
+    hasil = 0;
+    n = s.length();
+    i = 0;
+    while (i < n) {
+        hasil = hasil * 10 + (s[i] - '0');
+        i++;
+    }
+    return hasil;
+}
+
+
+float teksKeFloat(string s) {
+    float hasil, faktor;
+    bool setelahTitik;
+    int i, n;
+
+    hasil = 0;
+    faktor = 1;
+    setelahTitik = false;
+    n = s.length();
+    i = 0;
+    while (i < n) {
+        if (s[i] == '.') {
+            setelahTitik = true;
+        } else if (!setelahTitik) {
+            hasil = hasil * 10 + (s[i] - '0');
+        } else {
+            faktor = faktor / 10;
+            hasil = hasil + (s[i] - '0') * faktor;
+        }
+        i++;
+    }
+    return hasil;
+}
+
+int bacaInt(string pesan) {
+    string teks;
+    bool valid;
+
+    valid = false;
+    while (!valid) {
+        cout << pesan;
+        cin >> teks;
+        if (isAngka(teks)) {
+            valid = true;
+        } else {
+            cout << "Input harus berupa angka bulat (tanpa huruf/spasi)!" << endl;
+        }
+    }
+    return teksKeInt(teks);
+}
+
+
+float bacaFloat(string pesan) {
+    string teks;
+    bool valid;
+
+    valid = false;
+    while (!valid) {
+        cout << pesan;
+        cin >> teks;
+        if (isReal(teks)) {
+            valid = true;
+        } else {
+            cout << "Input harus berupa angka (desimal pakai titik, misal 2.5)!" << endl;
+        }
+    }
+    return teksKeFloat(teks);
+}
+
 void cetakNasabah(adrNasabah p) {
     cout << p->id << " | " << p->nama << " | RT/RW " << p->rtrw
          << " | saldo " << p->saldo
@@ -35,8 +150,7 @@ void menuUtama(ListNasabah &L, adrBST &root) {
         cout << "4. Peringkat & Info BST" << endl;
         cout << "5. Statistik" << endl;
         cout << "0. Keluar" << endl;
-        cout << endl << "Pilih Menu: ";
-        cin >> pilih;
+        pilih = bacaInt("\nPilih Menu: ");
 
         if (pilih == 1) {
             menuNasabah(L, root);
@@ -44,7 +158,7 @@ void menuUtama(ListNasabah &L, adrBST &root) {
             menuSetoran(L, root);
         } else if (pilih == 3) {
             cout << "ID nasabah : "; cin >> id;
-            cout << "Jumlah tarik: "; cin >> jumlah;
+            jumlah = bacaFloat("Jumlah tarik: ");
             tarikSaldo(L, root, id, jumlah, ok);
             if (ok) {
                 cout << "Penarikan berhasil." << endl;
@@ -58,7 +172,7 @@ void menuUtama(ListNasabah &L, adrBST &root) {
         } else if (pilih == 0) {
             cout << "Terima kasih." << endl;
             keluar = true;
-        }else {
+        } else {
             cout << "Pilihan tidak valid!" << endl;
         }
     }
@@ -68,20 +182,19 @@ void isiDataAwal(ListNasabah &L, adrBST &root) {
     adrNasabah p;
     bool ok;
 
-    p = alokasiNasabah("1", "Budi", "01/02");
+    p = alokasiNasabah("N01", "Budi", "01/02");
     insertLastNasabah(L, p);
     insertBST(root, p);
-    p = alokasiNasabah("2", "Siti", "01/03");
+    p = alokasiNasabah("N02", "Siti", "01/03");
     insertLastNasabah(L, p);
     insertBST(root, p);
-    p = alokasiNasabah("3", "Andi", "02/01");
+    p = alokasiNasabah("N03", "Andi", "02/01");
     insertLastNasabah(L, p);
     insertBST(root, p);
 
-    catatSetoran(L, root, "1", "S001", "Plastik", 5, 3000, "20261101", ok);
-    catatSetoran(L, root, "2", "S002", "Kertas", 10, 2000, "20261102", ok);
-    catatSetoran(L, root, "3", "S003", "Kaca", 4, 1500, "20261103", ok);
-    catatSetoran(L, root, "4", "S004", "Kertas", 3, 2000, "20261105", ok);
+    catatSetoran(L, root, "N01", "S001", "Plastik", 5, 3000, "20261101", ok);
+    catatSetoran(L, root, "N02", "S002", "Kertas", 10, 2000, "20261102", ok);
+    catatSetoran(L, root, "N03", "S003", "Kaca", 4, 1500, "20261103", ok);
 }
 
 void menuNasabah(ListNasabah &L, adrBST &root) {
@@ -98,18 +211,15 @@ void menuNasabah(ListNasabah &L, adrBST &root) {
         cout << "3. Cari nasabah" << endl;
         cout << "4. Tampilkan semua nasabah & setoran" << endl;
         cout << "5. Kembali" << endl;
-        cout << endl << "Pilih Menu: ";
-        cin >> pilih;
+        pilih = bacaInt("\nPilih Menu: ");
 
         if (pilih == 1) {
             cout << "ID: "; cin >> id;
-            while (findNasabah(L, id) != nullptr){
+             if (findNasabah(L, id) != nullptr) {
                 cout << "ID sudah dipakai!" << endl;
-                cout << "ID: "; cin >> id;
             }
             cout << "Nama: "; cin >> nama;
             cout << "RT/RW: "; cin >> rtrw;
-
             p = alokasiNasabah(id, nama, rtrw);
             insertLastNasabah(L, p);
             insertBST(root, p);
@@ -136,6 +246,8 @@ void menuNasabah(ListNasabah &L, adrBST &root) {
             showAllNasabah(L);
         } else if (pilih == 5) {
             keluar = true;
+        } else {
+            cout << "Pilihan tidak valid!" << endl;
         }
     }
 }
@@ -156,15 +268,14 @@ void menuSetoran(ListNasabah &L, adrBST &root) {
         cout << "3. Tampilkan semua setoran & pemiliknya" << endl;
         cout << "4. Cek setoran milik nasabah?" << endl;
         cout << "5. Kembali" << endl;
-        cout << endl << "Pilih Menu: ";
-        cin >> pilih;
+        pilih = bacaInt("\nPilih Menu: ");
 
         if (pilih == 1) {
             cout << "ID nasabah: "; cin >> id;
             cout << "Kode setoran: "; cin >> kode;
             cout << "Jenis sampah: "; cin >> jenis;
-            cout << "Berat (kg): "; cin >> berat;
-            cout << "Harga per kg: "; cin >> harga;
+            berat = bacaFloat("Berat (kg): ");
+            harga = bacaFloat("Harga per kg: ");
             cout << "Tanggal (YYYYMMDD): "; cin >> tanggal;
             catatSetoran(L, root, id, kode, jenis, berat, harga, tanggal, ok);
             if (ok) {
@@ -179,7 +290,7 @@ void menuSetoran(ListNasabah &L, adrBST &root) {
             p = findNasabah(L, id);
             if (p != nullptr) {
                 deleteSetoran(p, kode, s);
-                if (s != nullptr) {
+                if (s != NULL) {
                     cout << "Setoran dihapus." << endl;
                 } else {
                     cout << "Setoran tidak ditemukan!" << endl;
@@ -199,6 +310,8 @@ void menuSetoran(ListNasabah &L, adrBST &root) {
             }
         } else if (pilih == 5) {
             keluar = true;
+        } else {
+            cout << "Pilihan tidak valid!" << endl;
         }
     }
 }
@@ -217,8 +330,7 @@ void menuBST(adrBST root) {
         cout << "4. Traversal post-order" << endl;
         cout << "5. Min, max, tinggi, jumlah node" << endl;
         cout << "6. Kembali" << endl;
-        cout << endl << "Pilih Menu: ";
-        cin >> pilih;
+        pilih = bacaInt("\nPilih Menu: ");
 
         if (pilih == 1) {
             tampilPeringkat(root);
@@ -241,6 +353,8 @@ void menuBST(adrBST root) {
             cout << "Node  : " << jumlahNodeBST(root) << endl;
         } else if (pilih == 6) {
             keluar = true;
+        } else {
+            cout << "Pilihan tidak valid!" << endl;
         }
     }
 }
@@ -668,6 +782,7 @@ float totalBeratJenis(ListNasabah L, string jenis) {
     }
     return total;
 }
+
 
 int jumlahSetoranRTRW(ListNasabah L, string rtrw) {
     int total;
