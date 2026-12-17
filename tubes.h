@@ -33,6 +33,13 @@ struct NodeBST {
     adrBST left, right;
 };
 
+bool isAngka(string s);
+bool isReal(string s);
+int teksKeInt(string s);
+float teksKeFloat(string s);
+int bacaInt(string pesan);
+float bacaFloat(string pesan);
+
 void menuUtama(ListNasabah &L, adrBST &root);
 void menuNasabah(ListNasabah &L, adrBST &root);
 void menuSetoran(ListNasabah &L, adrBST &root);
